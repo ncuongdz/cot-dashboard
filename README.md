@@ -14,7 +14,7 @@ A static, English-language CFTC TFF Futures Only dashboard. It reads the complet
 
 ## Data source / database
 
-No separate database is required for this minimal version. The source of truth is the CFTC's public TFF Futures Only dataset (`gpe5-46if`). The page requests the selected market's complete history (up to 5,000 records) from that dataset. CFTC says TFF history is available from June 13, 2006. The browser stores a local cache to make the dashboard usable if the CFTC API is temporarily unavailable.
+No separate database is required for this minimal version. The source of truth is the CFTC's public TFF Futures Only dataset (`gpe5-46if`). The page requests the selected market's complete history (up to 5,000 records) from that dataset. It tries the current CFTC Data Hub host (`publicreportinghub.cftc.gov`) first and the legacy public reporting host as a fallback. The parser uses the dataset's actual API field names, including `open_interest_all`. CFTC says TFF history is available from June 13, 2006. The browser stores a local cache to make the dashboard usable if the CFTC API is temporarily unavailable.
 
 This architecture is intentionally simple for GitHub Pages. GitHub Pages is static hosting and cannot write refreshed data back into a server database. If a permanent mirrored database or automatic scheduled snapshots are desired later, add a GitHub Actions sync workflow or a small backend; that is not necessary for the current three-market dashboard.
 

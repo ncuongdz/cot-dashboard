@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build a small static JSON feed from official CFTC TFF Futures-Only archives.
 
-The browser never calls the CFTC API. GitHub Actions downloads and parses the
-CFTC annual ZIP archives, then commits the filtered JSON for GitHub Pages.
+The browser never calls the CFTC API. GitHub Actions downloads the annual ZIP
+archives for the current and previous year, keeps about one year of ES/NQ/VIX
+reports, then commits the JSON for GitHub Pages.
 """
 from __future__ import annotations
 
@@ -11,14 +12,17 @@ import io
 import json
 import os
 import sys
-import time
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-BASE = "https://www.cftc.gov/files/dea/history/"
-BUNDLE = "fin_fut_txt_2006_2016.zip"
+BASES = (
+    "https://www.cftc.gov/sites/default/files/files/dea/history/",
+    "https://www.cftc.gov/files/dea/history/",
+)
+# 52 weeks shown on the page, plus older reports so the first row has a change value.
+KEEP_DAYS = 385
 OUT = Path("data/cot-tff.json")
 SYMBOLS = {
     "ES": {"code": "13874A", "name": "E-mini S&P 500"},
@@ -34,12 +38,19 @@ GROUP_FIELDS = {
 }
 
 
-def download(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "cot-dashboard-data-builder/1.0", "Accept": "application/zip,*/*"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status} downloading {url}")
-        return response.read()
+def download(name: str) -> bytes:
+    errors = []
+    for base in BASES:
+        request = urllib.request.Request(base + name, headers={"User-Agent": "Mozilla/5.0 (cot-dashboard data builder)", "Accept": "*/*"})
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                content = response.read()
+            if not content.startswith(b"PK"):
+                raise RuntimeError("response is not a ZIP file")
+            return content
+        except Exception as exc:
+            errors.append(f"{base + name}: {exc}")
+    raise RuntimeError("; ".join(errors))
 
 
 def parse_date(value: str) -> str:
@@ -73,7 +84,11 @@ def read_archive(content: bytes, archive_name: str) -> list[dict[str, object]]:
         raise RuntimeError(f"No CSV header found in {archive_name}")
     # Normalize BOM/whitespace in headers while retaining original values.
     headers = {h.strip().lstrip("\ufeff"): h for h in reader.fieldnames if h}
-    required = ["CFTC_Contract_Market_Code", "Report_Date_as_MM_DD_YYYY", "Open_Interest_All"]
+    # CFTC has used both Report_Date_as_YYYY-MM-DD and Report_Date_as_MM_DD_YYYY.
+    date_column = next((h for h in headers if h.startswith("Report_Date_as_")), None)
+    if not date_column:
+        raise RuntimeError(f"No report date column in {archive_name}. Columns: {list(headers)[:10]}")
+    required = ["CFTC_Contract_Market_Code", "Open_Interest_All"]
     missing = [h for h in required if h not in headers]
     if missing:
         raise RuntimeError(f"Missing expected TFF columns in {archive_name}: {', '.join(missing)}")
@@ -90,7 +105,7 @@ def read_archive(content: bytes, archive_name: str) -> list[dict[str, object]]:
             continue
         try:
             item = {
-                "date": parse_date(row.get("Report_Date_as_MM_DD_YYYY", "")),
+                "date": parse_date(row.get(date_column, "")),
                 "oi": number(row, "Open_Interest_All"),
                 "groups": {
                     group: [number(row, long_field), number(row, short_field)]
@@ -109,25 +124,26 @@ def read_archive(content: bytes, archive_name: str) -> list[dict[str, object]]:
 def main() -> None:
     current_year = datetime.now(timezone.utc).year
     records: dict[str, dict[str, dict[str, object]]] = {s: {} for s in SYMBOLS}
-    archives = [BUNDLE] + [f"fut_fin_txt_{year}.zip" for year in range(2010, current_year + 1)]
-    for name in archives:
-        url = BASE + name
+    loaded = 0
+    errors = []
+    for year in (current_year - 1, current_year):
+        name = f"fut_fin_txt_{year}.zip"
         try:
-            payload = download(url)
-            for code, item in read_archive(payload, name):
-                symbol = next(s for s, meta in SYMBOLS.items() if meta["code"] == code)
-                # Later year-specific files take precedence over the historical bundle.
-                records[symbol][str(item["date"])] = item
+            rows = read_archive(download(name), name)
         except Exception as exc:
-            # 2010 and some archive years can have naming/availability differences;
-            # the historical bundle still supplies the early period. Fail only if
-            # the required bundle or the current-year archive is unavailable.
-            required = name == BUNDLE or name == f"fut_fin_txt_{current_year}.zip"
-            message = f"Could not process {name}: {exc}"
-            if required:
-                raise RuntimeError(message) from exc
-            print(message, file=sys.stderr)
+            # In early January the new year's file may not be published yet.
+            errors.append(f"{name}: {exc}")
+            print(f"Could not process {name}: {exc}", file=sys.stderr)
+            continue
+        loaded += 1
+        for code, item in rows:
+            symbol = next(s for s, meta in SYMBOLS.items() if meta["code"] == code)
+            records[symbol][str(item["date"])] = item
+    # Never overwrite good data with a partial result (except the January case).
+    if not loaded or (errors and date.today().month != 1):
+        raise RuntimeError("Download failed. " + " | ".join(errors))
 
+    cutoff = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
     result = {
         "source": "CFTC Traders in Financial Futures (TFF), Futures Only",
         "source_url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm",
@@ -135,7 +151,7 @@ def main() -> None:
         "symbols": {},
     }
     for symbol, by_date in records.items():
-        result["symbols"][symbol] = sorted(by_date.values(), key=lambda r: str(r["date"]), reverse=True)
+        result["symbols"][symbol] = sorted((r for r in by_date.values() if str(r["date"]) >= cutoff), key=lambda r: str(r["date"]), reverse=True)
         if not result["symbols"][symbol]:
             raise RuntimeError(f"No historical records found for {symbol} ({SYMBOLS[symbol]['code']})")
         print(f"{symbol}: {len(result['symbols'][symbol])} dated observations, {result['symbols'][symbol][-1]['date']} to {result['symbols'][symbol][0]['date']}")

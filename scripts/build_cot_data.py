@@ -23,8 +23,8 @@ BASES = (
     "https://www.cftc.gov/sites/default/files/files/dea/history/",
     "https://www.cftc.gov/files/dea/history/",
 )
-# 52 weeks shown on the page, plus 12 more so every chart point has a full 12-week average.
-KEEP_DAYS = 470
+# 52 weeks shown, plus 51 more so every COT Index point has a full 52-week window.
+KEEP_DAYS = 745
 OUT = Path("data/cot-tff.json")
 SYMBOLS = {
     "ES": {"code": "13874A", "name": "E-mini S&P 500"},

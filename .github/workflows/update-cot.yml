@@ -5,6 +5,8 @@ on:
   schedule:
     # Daily refresh. The CFTC archive is the source; no browser-side CFTC API calls.
     - cron: '0 22 * * *'
+    # Shortly after the 3:30 p.m. New York release (summer and winter time).
+    - cron: '45 19,20 * * 1,3,5'
 
 permissions:
   contents: write

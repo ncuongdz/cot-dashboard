@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CFTC Traders in Financial Futures positioning for ES, NQ and VIX.">
-<title>COT · ES / NQ / VIX — Traders in Financial Futures</title>
+<title>COT | ES / NQ / VIX | Traders in Financial Futures</title>
 <style>
 :root{--bg:#0b0e13;--card:#131821;--line:#263041;--text:#f2f5f9;--muted:#aab6c6;--green:#4ade80;--red:#ff8585;--blue:#6cb2ff;--warn:#fbbf24}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);padding:20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:0 auto}
@@ -17,16 +17,16 @@ button{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 .range{display:inline-block;width:100px;height:6px;background:linear-gradient(90deg,#b4434a 0 20%,var(--line) 20% 80%,#2f9e5b 80%);border-radius:3px;position:relative;margin-right:8px;vertical-align:middle}.range i{position:absolute;top:-3px;width:4px;height:12px;background:var(--text);border-radius:2px;margin-left:-2px}
 tr.average td{background:#202a38;font-weight:700}tr.average td:first-child{color:var(--blue)}.mark{color:var(--warn)}.pos{color:var(--green)}.neg{color:var(--red)}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart{padding:12px 14px;min-width:0}.toggle{font-size:12px;color:var(--muted);cursor:pointer;display:flex;gap:5px;align-items:center}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}svg{display:block;width:100%;height:220px;touch-action:pan-y}svg text{fill:var(--muted);font-size:11px}
-details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:6px 0}ul li{margin:2px 0}select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tip{position:fixed;display:none;pointer-events:none;background:#05070a;border:1px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:9}.foot{color:var(--muted);font-size:11px}a{color:var(--blue)}
+details{padding:10px 16px}summary{cursor:pointer;font-weight:600}ol{padding-left:22px}ul{padding-left:16px}li{margin:6px 0}ul li{margin:2px 0}.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}button:disabled{opacity:.6;cursor:wait}select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tip{position:fixed;display:none;pointer-events:none;background:#05070a;border:1px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:9}.foot{color:var(--muted);font-size:11px}a{color:var(--blue)}
 @media(max-width:760px){body{padding:12px}.charts{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body><main>
-<header><div><h1 id="title">COT</h1><div class="muted">Traders in Financial Futures (TFF) Report · Futures Only</div><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><div class="controls"><select id="zone" aria-label="Time zone"><option value="ET">ET (New York)</option><option value="ICT">ICT (GMT+7)</option></select><nav id="tabs" aria-label="Market"></nav></div></header>
+<header><div><h1 id="title">COT</h1><div class="muted">Traders in Financial Futures (TFF) Report | Futures Only</div><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><div class="controls"><select id="zone" aria-label="Time zone"><option value="ET">ET (New York)</option><option value="ICT">ICT (GMT+7)</option></select><button type="button" id="refresh">Refresh Data</button><nav id="tabs" aria-label="Market"></nav></div></header>
 <div id="content" hidden>
 <div class="warn" id="stale" hidden></div><div class="warn" id="roll" hidden></div>
-<section class="card"><div class="head"><h2>Who holds what</h2><span class="muted" id="oiLine"></span></div><div class="wrap"><table id="summary"><thead><tr><th>Group</th><th>Net</th><th id="h1"></th><th id="h2"></th><th>Net % of OI</th><th>COT Index (52w)</th></tr></thead><tbody id="groups"></tbody></table></div></section>
-<section class="charts"><div class="card chart"><div class="row"><h2>Open Interest · weekly</h2><label class="toggle"><input type="checkbox" id="oiAvg" checked> 12-week average</label></div><svg id="oiChart" role="img" aria-label="Weekly open interest"></svg></div><div class="card chart"><div class="row"><h2 id="netTitle">Net Position</h2><label class="toggle"><input type="checkbox" id="netAvg" checked> 12-week average</label></div><svg id="netChart" role="img" aria-label="Weekly net position"></svg></div></section>
+<section class="card"><div class="head"><h2>Who holds what</h2><span class="muted" id="oiLine"></span></div><div class="wrap"><table id="summary"><thead><tr><th>Group</th><th>Net</th><th id="h1"></th><th id="h2"></th><th>Net % of OI</th><th>COT Index (52W)</th></tr></thead><tbody id="groups"></tbody></table></div></section>
+<section class="charts"><div class="card chart"><div class="row"><h2 id="netTitle">Net Position</h2><label class="toggle"><input type="checkbox" id="netAvg" checked> 12-Week Average</label></div><svg id="netChart" role="img" aria-label="Weekly net position"></svg></div><div class="card chart"><div class="row"><h2 id="cotTitle"></h2><label class="toggle"><input type="checkbox" id="cotAvg" checked> 12-Week Average</label></div><div class="muted" id="cotNote"></div><svg id="cotChart" role="img" aria-label="Weekly COT Index"></svg></div><div class="card chart"><div class="row"><h2>Net Position by Participant | Weekly</h2><label class="toggle"><input type="checkbox" id="partAvg"> 12-Week Average</label></div><div class="legend" id="legend"></div><svg id="partChart" role="img" aria-label="Net position by participant"></svg></div><div class="card chart"><div class="row"><h2>Open Interest | Weekly</h2><label class="toggle"><input type="checkbox" id="oiAvg" checked> 12-Week Average</label></div><svg id="oiChart" role="img" aria-label="Weekly open interest"></svg></div></section>
 <section class="card"><div class="head"><h2 id="histTitle">History</h2><button id="more" type="button"></button></div><div class="wrap"><table><thead><tr><th>Date</th><th>Long</th><th>Short</th><th>Δ Long</th><th>Δ Short</th><th>% Long OI</th><th>% Short OI</th><th>Net</th><th>Δ Net</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <details class="card" id="guide"><summary>How to Read</summary><ol>
 <li><b>Net Position</b><br>Long − Short. Above zero means net long. Below zero means net short.</li>
@@ -34,7 +34,7 @@ details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:6px 0
 <li><b>Leveraged Funds:</b> Mostly hedge funds and other leveraged traders.</li>
 <li><b>Asset Managers:</b> Pension funds, mutual funds, and other institutional investors.</li>
 <li><b>Dealers:</b> Banks and financial firms that help clients trade and manage risk.</li></ul></li>
-<li><b>Net % of OI</b><br>Net Position as a percentage of total Open Interest. It shows how large a group's net position is relative to the market.</li>
+<li><b>Net % of OI</b><br>Net Position as a percentage of total Open Interest. It shows how large a group's net position is relative to the market. There is no fixed high or low level: compare it with the same market and group over the past 52 weeks (the small range under each value). Near the top of that range is high, near the bottom is low.</li>
 <li><b>COT Index (52 Weeks)</b><br>Shows where the current Net Position stands within its 52-week range.<ul>
 <li>0 is the lowest and 100 is the highest.</li>
 <li><b class="neg">20 or below</b> is a low extreme (most short or least long).</li>
@@ -46,12 +46,12 @@ details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:6px 0
 Positive means Net Position increased. Negative means it decreased.</li>
 <li><b>Open Interest</b><br>Shows the total number of outstanding contracts. Large changes may happen around contract expiry. Compare these periods with caution.</li>
 <li><b>12-Week Average</b><br>A rolling average of 12 weekly values. Only the latest report from each calendar week is used. If a week has multiple reports, the latest one is selected.</li>
-<li><b>History – 12-Week Avg</b><br>Shows the average of the latest 12 weekly values. The Δ columns show the average weekly change over 12 weeks. All reports remain visible in the History table.</li>
+<li><b>History | 12-Week Average</b><br>Shows the average of the latest 12 weekly values. The Δ columns show the average weekly change over 12 weeks. All reports remain visible in the History table.</li>
 <li><b>Open Interest Change (<span class="mark">●</span>)</b><br>Marks a report where Open Interest changed by more than 15% from the previous report. This often happens around contract expiry. Compare these changes with caution.</li>
 <li><b>Net Short Is Not Always Bearish</b><br>Traders may use futures to hedge positions or take positions against other markets.</li>
 <li><b>Use COT as Market Context</b><br>COT data is not a real-time indicator or an entry signal.</li>
 </ol></details>
-</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a> · <a href="https://github.com/ncuongdz/cot-dashboard" target="_blank" rel="noopener">GitHub</a> · Release dates are tentative and may change, for example on federal holidays.</div>
+</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> | <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a> | <a href="https://github.com/ncuongdz/cot-dashboard" target="_blank" rel="noopener">GitHub</a> | Release dates are tentative and may change, for example on federal holidays.</div>
 </main><div class="tip" id="tip"></div>
 <script>
 const SYMBOLS={ES:"E-mini S&P 500",NQ:"E-mini Nasdaq-100",VIX:"VIX Futures"};
@@ -86,26 +86,28 @@ let zone="ET";try{if(localStorage.getItem("cot-zone")==="ICT")zone="ICT"}catch(e
 const zoneDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:ZONES[zone],year:"numeric",month:"2-digit",day:"2-digit"}).format(t);
 const releaseText=s=>{const t=releaseTime(s),o={timeZone:ZONES[zone]};return t.toLocaleDateString("en-US",{...o,weekday:"short",month:"short",day:"numeric",year:"numeric"})+", "+t.toLocaleTimeString("en-US",{...o,hour:"numeric",minute:"2-digit"}).replace("AM","a.m.").replace("PM","p.m.")+" "+zone};
 function renderHeader(data){const a=data[0],now=new Date(),released=releaseOf(a.date),next=SCHEDULE.find(s=>releaseTime(s)>now),due=SCHEDULE.filter(s=>releaseTime(s)<=now).pop();
-$("title").textContent="COT — "+symbol+" · "+SYMBOLS[symbol];
+$("title").textContent="COT | "+symbol+" | "+SYMBOLS[symbol];
 $("status").textContent="Positions as of "+weekday(a.date)+" ("+Math.max(0,Math.round((utc(zoneDate(now))-utc(a.date))/DAY))+"d ago)";
 $("schedule").textContent=next?"Next release: "+releaseText(next):"Next release: see the CFTC schedule";
 const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="● CFTC scheduled a release on "+releaseText(due)+" that is not loaded here yet. These are not the newest numbers."}
 
-function renderSummary(data){const a=data[0],b=data[1],w=data.find(r=>utc(r.date)<=utc(a.date)-7*DAY),year=lastWeeks(data,52);
+const range=(year,g)=>{const v=year.map(r=>net(r,g)/r.oi*100);return Math.min(...v).toFixed(1)+"% to "+Math.max(...v).toFixed(1)+"%"};
+function renderSummary(data){const a=data[0],b=data[1],w=data.find(r=>utc(r.date)<=utc(a.date)-7*DAY),year=lastWeeks(weekly(data),52);
 $("h1").textContent="Δ since "+day(b.date);$("h2").textContent="Δ 1 week (since "+day(w.date)+")";
 $("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest: <b>"+fmt(a.oi)+"</b> &nbsp;|&nbsp; Change since "+day(b.date)+": <b class=\""+tone(a.oi-b.oi)+"\">"+signed(a.oi-b.oi)+" ("+pct(oiPct(a,b))+")</b>";
 const change=(g,p)=>{const v=net(a,g)-net(p,g);return`<td class="${tone(v)}">${signed(v)}</td>`};
-$("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td>${(n/a.oi*100).toFixed(1)}%</td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
+$("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td title="52-week range of Net % of OI">${(n/a.oi*100).toFixed(1)}%<br><span class="muted">${range(year,g)}</span></td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
 const moves=[b,w].filter((r,i,list)=>list.indexOf(r)===i&&rolled(a,r)).map(r=>pct(oiPct(a,r))+" since "+day(r.date));
 $("roll").hidden=!moves.length;$("roll").textContent="● Open Interest changed "+moves.join(" and ")+", often due to contract expiry. Compare these changes with caution."}
 
 function renderHistory(data){const all=enrich(data,group),rows=lastWeeks(all,52),shown=full?rows:lastWeeks(all,12),weeks=enrich(weekly(data),group),part=weeks.slice(0,12),mean=f=>part.reduce((s,r)=>s+f(r),0)/part.length;
-$("histTitle").textContent=GROUPS[group]+" · history";$("netTitle").textContent=GROUPS[group]+" net · weekly";$("more").textContent=full?"Show 12 weeks":"Show 52 weeks";
+$("histTitle").textContent=GROUPS[group]+" | History";$("netTitle").textContent=GROUPS[group]+" Net | Weekly";$("more").textContent=full?"Show 12 Weeks":"Show 52 Weeks";
 const scale=k=>{const a=rows.filter(r=>r.prev&&!r.roll).map(r=>Math.abs(r[k])).sort((a,b)=>a-b);return a[Math.floor((a.length-1)*.9)]||1},sl=scale("dl"),ss=scale("ds"),sn=scale("dn");
 const delta=(r,v,s,dir)=>!r.prev?"<td>—</td>":!v?`<td class="muted">${signed(v)}</td>`:`<td style="background:rgba(${v*dir>0?"34,197,94":"239,68,68"},${(.08+.42*Math.min(1,Math.abs(v)/s)).toFixed(2)})">${signed(v)}</td>`;
 const avg=`<tr class="average"><td title="Average of 12 weekly values. Δ = average change per week.">12-week avg</td><td>${fmt(mean(r=>r.long))}</td><td>${fmt(mean(r=>r.short))}</td><td>${signed(mean(r=>r.dl))}</td><td>${signed(mean(r=>r.ds))}</td><td>${mean(r=>r.long/r.oi*100).toFixed(1)}%</td><td>${mean(r=>r.short/r.oi*100).toFixed(1)}%</td><td>${signed(mean(r=>r.net))}</td><td>${signed(mean(r=>r.dn))}</td></tr>`;
 $("rows").innerHTML=avg+shown.map(r=>`<tr><td>${dateLabel(r.date)}${r.roll?` <span class="mark" title="Open Interest ${pct(r.oiChange)} from the report before">●</span>`:""}</td><td>${fmt(r.long)}</td><td>${fmt(r.short)}</td>${delta(r,r.dl,sl,1)}${delta(r,r.ds,ss,-1)}<td>${(r.long/r.oi*100).toFixed(1)}%</td><td>${(r.short/r.oi*100).toFixed(1)}%</td><td class="${tone(r.net)}"><b>${signed(r.net)}</b></td>${delta(r,r.dn,sn,1)}</tr>`).join("");
 const series=key=>weeks.map((r,i)=>{const p=weeks.slice(i,i+12);return{date:r.date,value:r[key],avg:p.length===12?p.reduce((s,x)=>s+x[key],0)/12:null}}).slice(0,52).reverse();
+renderLines(data);
 drawColumns($("oiChart"),series("oi"),"Open Interest",$("oiAvg").checked,()=>"var(--blue)",fmt);drawColumns($("netChart"),series("net"),"Net",$("netAvg").checked,v=>v<0?"var(--red)":"var(--green)",signed)}
 
 function drawColumns(svg,pts,label,showAvg,color,format){const W=svg.clientWidth||600,H=220,L=52,R=8,T=10,B=8;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
@@ -119,17 +121,46 @@ const cols=svg.querySelectorAll(".col"),dot=svg.querySelector(".dot"),tip=$("tip
 svg.onpointerleave=hide;svg.onpointermove=svg.onpointerdown=e=>{const box=svg.getBoundingClientRect(),i=Math.floor(((e.clientX-box.left)*W/box.width-L)/step);hide();if(i<0||i>=pts.length)return;const p=pts[i];cols[i].setAttribute("fill-opacity","1");dot.setAttribute("cx",x(i));dot.setAttribute("cy",y(p.value));dot.setAttribute("visibility","visible");
 tip.innerHTML=`<b>${dateLabel(p.date)}</b><br>${label}: ${format(p.value)}`+(showAvg&&p.avg!==null?`<br>12-week avg: ${format(p.avg)}`:"");tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+"px"}}
 
+const COLORS={lev_money:"#a78bfa",asset_mgr:"#38bdf8",dealer:"#fb923c",other_rept:"#64748b",nonrept:"#cbd5e1"};
+// Trailing 12-week mean of a newest-first list; null until 12 values exist.
+const avg12=v=>v.map((_,i)=>{const p=v.slice(i,i+12);return p.length===12&&p.every(x=>x!==null)?p.reduce((s,x)=>s+x,0)/12:null});
+function renderLines(data){const w=weekly(data),shown=w.slice(0,52),first=weekOf(w[w.length-1].date);
+// An index value needs a full 52 weeks behind it.
+const index=w.map((r,i)=>first<=weekOf(r.date)-51*7*DAY?rank(lastWeeks(w.slice(i),52),group):null),n=shown.filter((_,i)=>index[i]!==null).length;
+$("cotTitle").textContent=GROUPS[group]+" COT Index | 52 Weeks";
+$("cotNote").textContent=n<shown.length?`Showing ${n} of ${shown.length} weeks: more history is needed. Run the data workflow.`:"";
+drawLines($("cotChart"),shown.slice(0,n),[{name:"COT Index",color:"var(--blue)",v:index,width:2}],$("cotAvg").checked,v=>String(Math.round(v)),{lo:0,hi:100,ticks:[0,20,50,80,100]});
+$("legend").innerHTML=Object.entries(GROUPS).map(([g,name])=>`<span><i style="background:${COLORS[g]}"></i>${name}</span>`).join("");
+const lines=Object.entries(GROUPS).map(([g,name])=>({name,color:COLORS[g],v:w.map(r=>net(r,g)),width:g===group?3:1.5,noAvg:!MAIN.includes(g)}));
+drawLines($("partChart"),shown,lines,$("partAvg").checked,signed)}
+// pts and every v are newest first; drawn oldest to newest.
+function drawLines(svg,pts,series,showAvg,format,fixed){const W=svg.clientWidth||600,H=220,L=52,R=8,T=10,B=8,N=pts.length;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);if(!N){svg.innerHTML="";svg.onpointermove=svg.onpointerdown=null;return}
+const lines=series.map(s=>({...s,now:s.v.slice(0,N).reverse(),mean:showAvg&&!s.noAvg?avg12(s.v).slice(0,N).reverse():[]})),dates=pts.map(p=>p.date).reverse();
+const all=lines.flatMap(s=>[...s.now,...s.mean]).filter(v=>v!==null),min=Math.min(0,...all),max=Math.max(0,...all),pad=(max-min)*.08||1,lo=fixed?fixed.lo:min<0?min-pad:0,hi=fixed?fixed.hi:max>0?max+pad:0;
+const step=(W-L-R)/N,x=i=>L+step*(i+.5),y=v=>T+(hi-v)/(hi-lo)*(H-T-B),axis=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":Math.abs(v)>=1e3?Math.round(v/1e3)+"K":String(Math.round(v));
+const ticks=fixed?fixed.ticks:[0,1,2,3].map(i=>hi-(hi-lo)*i/3);if(!fixed&&lo<0&&hi>0)ticks.push(0);
+let out=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${fixed&&v===80?"var(--green)":fixed&&v===20?"var(--red)":"var(--line)"}"${fixed&&(v===80||v===20)?' stroke-dasharray="3 4" opacity=".7"':""}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`).join("");
+const path=(v,color,width,dash)=>{const d=v.map((n,i)=>n===null?"":x(i)+","+y(n)).filter(Boolean);return d.length?`<path d="M${d.join("L")}" fill="none" stroke="${color}" stroke-width="${width}"${dash?' stroke-dasharray="5 4"':""}/>`:""};
+out+=lines.map(s=>path(s.now,s.color,s.width)+path(s.mean,series.length>1?s.color:"var(--warn)",1.5,true)).join("");
+if(N===1)out+=lines.map(s=>`<circle cx="${x(0)}" cy="${y(s.now[0])}" r="3" fill="${s.color}"/>`).join("");
+svg.innerHTML=out+`<line class="guide" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/>`;
+const guide=svg.querySelector(".guide"),tip=$("tip"),hide=()=>{tip.style.display="none";guide.setAttribute("visibility","hidden")};
+svg.onpointerleave=hide;svg.onpointermove=svg.onpointerdown=e=>{const box=svg.getBoundingClientRect(),i=Math.floor(((e.clientX-box.left)*W/box.width-L)/step);hide();if(i<0||i>=N)return;
+guide.setAttribute("x1",x(i));guide.setAttribute("x2",x(i));guide.setAttribute("visibility","visible");
+tip.innerHTML=`<b>${dateLabel(dates[i])}</b>`+lines.map(s=>`<br>${s.name}: ${format(s.now[i])}`+(s.mean[i]!=null?` (avg ${format(s.mean[i])})`:"")).join("");tip.style.display="block";tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+"px"}}
+
 // Release dates read from cftc.gov by the workflow replace the built-in ones, year by year.
 function useSchedule(dates=[]){const years=new Set(dates.map(d=>d.slice(0,4)));SCHEDULE=[...BUILT_IN.filter(d=>!years.has(d.slice(0,4))),...dates].sort()}
 function render(){const data=feed.symbols[symbol];useSchedule(feed.release_dates);$("content").hidden=false;$("tip").style.display="none";
 for(const t of $("tabs").children)t.setAttribute("aria-pressed",t.textContent===symbol);
 renderHeader(data);renderSummary(data);renderHistory(data)}
-async function load(){try{const res=await fetch("data/cot-tff.json",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status+". Run the 'Update CFTC TFF data' workflow.");feed=await res.json();render()}catch(e){$("status").textContent="Unable to load data: "+e.message}}
+async function load(){try{const res=await fetch("data/cot-tff.json",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status+". Run the 'Update CFTC TFF data' workflow.");feed=await res.json();render();return true}catch(e){$("status").textContent="Unable to load data: "+e.message}}
 for(const s in SYMBOLS){const b=document.createElement("button");b.type="button";b.textContent=s;b.onclick=()=>{symbol=s;feed&&render()};$("tabs").append(b)}
 $("groups").onclick=e=>{const tr=e.target.closest("tr");if(tr){group=tr.dataset.g;render()}};
 $("more").onclick=()=>{full=!full;render()};
 $("zone").value=zone;$("zone").onchange=()=>{zone=$("zone").value;try{localStorage.setItem("cot-zone",zone)}catch(e){}feed&&render()};
-$("oiAvg").onchange=$("netAvg").onchange=()=>feed&&render();
+$("refresh").onclick=async e=>{const b=e.currentTarget,before=feed&&feed.generated_at;b.disabled=true;b.textContent="Checking…";const ok=await load();b.textContent=!ok?"Failed":feed.generated_at===before?"Up to Date":"Updated";setTimeout(()=>{b.textContent="Refresh Data";b.disabled=false},1800)};
+$("oiAvg").onchange=$("netAvg").onchange=$("cotAvg").onchange=$("partAvg").onchange=()=>feed&&render();
 addEventListener("scroll",()=>$("tip").style.display="none",{passive:true});
 let timer,width=innerWidth;addEventListener("resize",()=>{if(innerWidth===width)return;width=innerWidth;clearTimeout(timer);timer=setTimeout(()=>feed&&render(),160)});
 // Reload the data when you come back to the tab.

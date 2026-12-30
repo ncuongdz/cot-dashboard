@@ -113,7 +113,7 @@ const COLORS={lev_money:"#a78bfa",asset_mgr:"#38bdf8",dealer:"#fb923c",other_rep
 function renderCharts(data){const w=weekly(data),shown=w.slice(0,52).reverse(),dates=shown.map(r=>r.date),first=weekOf(w[w.length-1].date);
 const average=f=>shown.map(r=>{const i=w.indexOf(r),p=w.slice(i,i+12);return p.length===12?p.reduce((t,x)=>t+f(x),0)/12:null});
 const columns=(id,name,f,color,format,avg)=>{const values=shown.map(f),means=average(f);draw($(id),dates,[{name,color,v:values,bar:true},...($(avg).checked?[{name:"12-week avg",color:"var(--warn)",v:means,average:true,width:1.25}]:[])],format)};
-columns("netChart","Net",r=>net(r,group),v=>v<0?"var(--red)":"var(--green)",signed,"netAvg");
+columns("netChart","Net",r=>net(r,group),v=>v<0?"#a95d65":"#398b68",signed,"netAvg");
 columns("oiChart","Open Interest",r=>r.oi,"#7f8998",fmt,"oiAvg");
 // An index value needs a full 52 weeks behind it.
 const index=shown.filter(r=>first<=weekOf(r.date)-51*7*DAY).map(r=>rank(lastWeeks(w.slice(w.indexOf(r)),52),group)),n=index.length;
@@ -137,7 +137,7 @@ const cols=svg.querySelectorAll(".col"),dots=svg.querySelectorAll(".dot"),tip=$(
 svg.onpointerleave=hide;svg.onpointermove=svg.onpointerdown=e=>{const box=svg.getBoundingClientRect(),i=Math.floor(((e.clientX-box.left)*W/box.width-L)/step);hide();if(i<0||i>=N||!series.length)return;
 if(cols[i])cols[i].setAttribute("fill-opacity","1");
 marked.forEach((s,k)=>{const d=dots[k];d.setAttribute("cx",x(i));d.setAttribute("cy",y(s.v[i]));d.setAttribute("fill",paint(s,s.v[i]));d.setAttribute("visibility","visible")});
-tip.innerHTML=`<b>${dateLabel(dates[i])}</b>`+series.filter(s=>s.v[i]!==null).map(s=>`<br><span style="color:${paint(s,s.v[i])}">●</span> ${s.name}: ${format(s.v[i])}`).join("");
+tip.innerHTML=`<b>${dateLabel(dates[i])}</b>`+[...series].filter(s=>s.v[i]!==null).sort((a,b)=>b.v[i]-a.v[i]).map(s=>`<br><span style="color:${paint(s,s.v[i])}">●</span> ${s.name}: ${format(s.v[i])}`).join("");
 tip.style.display="block";tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+"px"}}
 
 // Release dates read from cftc.gov by the workflow replace the built-in ones, year by year.

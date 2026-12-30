@@ -11,9 +11,11 @@ import csv
 import io
 import json
 import os
+import re
 import sys
 import urllib.request
 import zipfile
+from html.parser import HTMLParser
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -51,6 +53,61 @@ def download(name: str) -> bytes:
         except Exception as exc:
             errors.append(f"{base + name}: {exc}")
     raise RuntimeError("; ".join(errors))
+
+
+SCHEDULE_URL = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm"
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+
+
+class ScheduleParser(HTMLParser):
+    """Reads 'YYYY Release Schedule' headings, then month names followed by day numbers."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.year = self.month = None
+        self.dates: set[str] = set()
+
+    def handle_data(self, data: str) -> None:
+        for line in data.replace("\xa0", " ").splitlines():
+            text = line.strip()
+            if not text or text == "*":
+                continue
+            heading = re.search(r"\b(20\d\d) Release Schedule", text)
+            if heading:
+                self.year, self.month = int(heading.group(1)), None
+            elif text in MONTHS:
+                self.month = MONTHS.index(text) + 1
+            elif self.year and self.month and re.fullmatch(r"(\d{1,2}\s*\*?\s*)+", text):
+                for day in re.findall(r"\d{1,2}", text):
+                    try:
+                        value = date(self.year, self.month, int(day))
+                    except ValueError:
+                        continue
+                    if value.weekday() < 5:
+                        self.dates.add(value.isoformat())
+            else:
+                self.month = None
+
+
+def release_dates() -> list[str]:
+    """Official release dates. Keeps the last saved list if the page cannot be read."""
+    try:
+        request = urllib.request.Request(SCHEDULE_URL, headers={"User-Agent": "Mozilla/5.0 (cot-dashboard data builder)"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            parser = ScheduleParser()
+            parser.feed(response.read().decode("utf-8", errors="replace"))
+        if len(parser.dates) < 6:
+            raise RuntimeError(f"only {len(parser.dates)} dates found; the page layout may have changed")
+        dates = sorted(parser.dates)
+        print(f"Release schedule: {len(dates)} dates, {dates[0]} to {dates[-1]}")
+        return dates
+    except Exception as exc:
+        print(f"::warning::Release schedule not updated: {exc}")
+        try:
+            return json.loads(OUT.read_text(encoding="utf-8")).get("release_dates", [])
+        except (OSError, ValueError):
+            return []
 
 
 def parse_date(value: str) -> str:
@@ -148,6 +205,7 @@ def main() -> None:
         "source": "CFTC Traders in Financial Futures (TFF), Futures Only",
         "source_url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "release_dates": release_dates(),
         "symbols": {},
     }
     for symbol, by_date in records.items():

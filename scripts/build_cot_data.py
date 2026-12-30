@@ -21,8 +21,8 @@ BASES = (
     "https://www.cftc.gov/sites/default/files/files/dea/history/",
     "https://www.cftc.gov/files/dea/history/",
 )
-# 52 weeks shown on the page, plus older reports so the first row has a change value.
-KEEP_DAYS = 385
+# 52 weeks shown on the page, plus 12 more so every chart point has a full 12-week average.
+KEEP_DAYS = 470
 OUT = Path("data/cot-tff.json")
 SYMBOLS = {
     "ES": {"code": "13874A", "name": "E-mini S&P 500"},
@@ -126,7 +126,7 @@ def main() -> None:
     records: dict[str, dict[str, dict[str, object]]] = {s: {} for s in SYMBOLS}
     loaded = 0
     errors = []
-    for year in (current_year - 1, current_year):
+    for year in range((date.today() - timedelta(days=KEEP_DAYS)).year, current_year + 1):
         name = f"fut_fin_txt_{year}.zip"
         try:
             rows = read_archive(download(name), name)

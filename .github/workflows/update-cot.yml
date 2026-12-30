@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: update-cftc-tff-data
@@ -36,3 +37,7 @@ jobs:
             git commit -m "chore: update CFTC TFF data"
             git push
           fi
+      - name: Rebuild GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

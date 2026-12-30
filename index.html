@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CFTC Traders in Financial Futures positioning for ES, NQ and VIX.">
-<title>COT — ES / NQ / VIX</title>
+<title>COT · ES / NQ / VIX — Traders in Financial Futures</title>
 <style>
 :root{--bg:#0b0e13;--card:#131821;--line:#263041;--text:#f2f5f9;--muted:#aab6c6;--green:#4ade80;--red:#ff8585;--blue:#6cb2ff;--warn:#fbbf24}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);padding:20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:0 auto}
@@ -15,14 +15,14 @@ button{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 .wrap{overflow:auto}table{width:100%;min-width:760px;table-layout:fixed;border-collapse:separate;border-spacing:0}th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;font-size:12px}th:last-child,td:last-child{border-right:0}th{position:sticky;top:0;background:#1c2533;font-weight:600;z-index:1}tbody tr:last-child td{border-bottom:0}
 #summary td{font-size:13px;padding:10px 6px}#summary tr{cursor:pointer}#summary tbody tr:hover td{background:#1a2230}#summary tr.on td{background:#202d42}#summary tr.on td:first-child{box-shadow:inset 3px 0 var(--blue)}#summary tr.minor td{opacity:.65}#summary button{border:0;background:none;padding:0;font-weight:600;font-size:13px}
 .range{display:inline-block;width:100px;height:6px;background:linear-gradient(90deg,#b4434a 0 20%,var(--line) 20% 80%,#2f9e5b 80%);border-radius:3px;position:relative;margin-right:8px;vertical-align:middle}.range i{position:absolute;top:-3px;width:4px;height:12px;background:var(--text);border-radius:2px;margin-left:-2px}
-tr.average td{background:#202a38;font-weight:700}tr.average td:first-child{color:var(--blue)}.pos{color:var(--green)}.neg{color:var(--red)}
+tr.average td{background:#202a38;font-weight:700}tr.average td:first-child{color:var(--blue)}.mark{color:var(--warn)}.pos{color:var(--green)}.neg{color:var(--red)}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart{padding:12px 14px;min-width:0}.toggle{font-size:12px;color:var(--muted);cursor:pointer;display:flex;gap:5px;align-items:center}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}svg{display:block;width:100%;height:220px;touch-action:pan-y}svg text{fill:var(--muted);font-size:11px}
 details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:3px 0}.tip{position:fixed;display:none;pointer-events:none;background:#05070a;border:1px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:9}.foot{color:var(--muted);font-size:11px}a{color:var(--blue)}
 @media(max-width:760px){body{padding:12px}.charts{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body><main>
-<header><div><h1 id="title">COT</h1><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><nav id="tabs" aria-label="Market"></nav></header>
+<header><div><h1 id="title">COT</h1><div class="muted">Traders in Financial Futures (TFF) Report · Futures Only</div><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><nav id="tabs" aria-label="Market"></nav></header>
 <div id="content" hidden>
 <div class="warn" id="stale" hidden></div><div class="warn" id="roll" hidden></div>
 <section class="card"><div class="head"><h2>Who holds what</h2><span class="muted" id="oiLine"></span></div><div class="wrap"><table id="summary"><thead><tr><th>Group</th><th>Net</th><th id="h1"></th><th id="h2"></th><th>Net % of OI</th><th>COT Index (52w)</th></tr></thead><tbody id="groups"></tbody></table></div></section>
@@ -32,12 +32,13 @@ details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:3px 0
 <li><b>Net</b> = Long − Short. Above zero is net long. Below zero is net short.</li>
 <li><b>Start with the top table.</b> Asset Managers are large investors. Leveraged Funds are mostly hedge funds. Dealers are banks that often take the other side of client trades.</li>
 <li><b>Watch the change, not only the level.</b> The 1-week change shows the recent direction.</li>
-<li><b>COT Index (52 weeks):</b> 0 is the lowest net of the past 52 weeks and 100 is the highest. <b class="neg">20 or less</b> is a low zone. <b class="pos">80 or more</b> is a high zone. A zone does not mean price will turn.</li>
+<li><b>COT Index (52 weeks):</b> 0 is the lowest net of the past 52 weeks and 100 is the highest. <b class="neg">20 or less</b> is a low extreme: the most short, or least long, of the year. <b class="pos">80 or more</b> is a high extreme: the most long, or least short. An extreme does not mean price will turn.</li>
 <li><b>1 week</b> compares the latest report with the report from one week before. It includes every report in between.</li>
 <li><b>12-week average</b> is rolling. Each week it adds the newest week and drops the oldest one.</li>
 <li><b>Net short is not always bearish.</b> Funds also use futures to hedge or to trade against other markets.</li>
-<li><b>⚠ means Open Interest moved more than 15%.</b> This often happens when a contract expires. Read that change with care.</li>
-<li><b>Colors in History:</b> green means more long or less short. Red means the opposite. A darker color means a bigger change.</li>
+<li><b>12-week avg</b> in History is the average of 12 weekly values. Its Δ columns show the average change per week.</li>
+<li><b class="mark">●</b> marks a report where Open Interest moved more than 15% from the report before. This often happens around contract expiry. Compare that change with caution.</li>
+<li><b>Colors in History</b> show the direction of each change. Green means more long, less short, or a higher net. Red means the opposite. A darker color means a bigger change.</li>
 <li><b>Use COT as background only.</b> It is not an entry signal.</li>
 </ol></details>
 </div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a></div>
@@ -52,18 +53,19 @@ const BUILT_IN=Object.entries({"2026-12":"04 11 16 18 23 30","2027-01":"04 06 08
 let SCHEDULE=BUILT_IN;
 let feed=null,symbol="ES",group="lev_money",full=false;
 
-const utc=s=>Date.parse(s+"T00:00:00Z"),fmt=n=>Math.round(n).toLocaleString("en-US"),signed=n=>(Math.round(n)>0?"+":"")+fmt(n),tone=n=>n>0?"pos":n<0?"neg":"";
+const utc=s=>Date.parse(s+"T00:00:00Z"),fmt=n=>(Math.round(n)||0).toLocaleString("en-US"),signed=n=>(Math.round(n)>0?"+":"")+fmt(n),tone=n=>n>0?"pos":n<0?"neg":"";
 const day=(s,o={month:"short",day:"numeric"})=>new Date(utc(s)).toLocaleDateString("en-US",{...o,timeZone:"UTC"}),dateLabel=s=>day(s,{month:"short",day:"2-digit",year:"numeric"}),weekday=s=>day(s,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
 const net=(r,g)=>r.groups[g][0]-r.groups[g][1];
 // 3:30 p.m. New York time as a real instant (handles daylight saving).
 function releaseTime(s){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",hourCycle:"h23"});for(const h of [19,20]){const t=new Date(utc(s)+h*36e5+18e5);if(Number(f.format(t))===15)return t}return new Date(utc(s)+20.5*36e5)}
 // Data as of Monday is released Wednesday; data as of Wednesday is released Friday.
 const releaseOf=asOf=>SCHEDULE.find(s=>utc(s)>=utc(asOf)+2*DAY);
-const rolled=(a,b)=>!!b&&Math.abs(a.oi-b.oi)/b.oi>ROLL;
+const oiPct=(a,b)=>(a.oi-b.oi)/b.oi*100,rolled=(a,b)=>!!b&&Math.abs(a.oi-b.oi)/b.oi>ROLL;
+const pct=v=>(v>0?"+":"")+v.toFixed(1)+"%";
 const weekOf=s=>utc(s)-((new Date(utc(s)).getUTCDay()+6)%7)*DAY;
 // Input is newest first: keep the latest report of each week.
 function weekly(data){const seen=new Set();return data.filter(r=>{const w=weekOf(r.date);if(seen.has(w))return false;seen.add(w);return true})}
-function enrich(data,g){return data.map((r,i)=>{const [long,short]=r.groups[g],p=data[i+1];return{date:r.date,oi:r.oi,long,short,net:long-short,prev:!!p,dl:p?long-p.groups[g][0]:0,ds:p?short-p.groups[g][1]:0,dn:p?long-short-net(p,g):0,roll:rolled(r,p)}})}
+function enrich(data,g){return data.map((r,i)=>{const [long,short]=r.groups[g],p=data[i+1];return{date:r.date,oi:r.oi,long,short,net:long-short,prev:!!p,dl:p?long-p.groups[g][0]:0,ds:p?short-p.groups[g][1]:0,dn:p?long-short-net(p,g):0,roll:rolled(r,p),oiChange:p?oiPct(r,p):0}})}
 // Every report from the last n calendar weeks (a week can hold two reports).
 const lastWeeks=(data,n)=>data.filter(r=>weekOf(r.date)>weekOf(data[0].date)-n*7*DAY);
 function rank(year,g){const v=year.map(r=>net(r,g)),lo=Math.min(...v),hi=Math.max(...v);return hi===lo?50:Math.round((v[0]-lo)/(hi-lo)*100)}
@@ -72,21 +74,22 @@ function renderHeader(data){const a=data[0],now=new Date(),released=releaseOf(a.
 $("title").textContent="COT — "+symbol+" · "+SYMBOLS[symbol];
 $("status").textContent="Positions as of "+weekday(a.date)+(released?" · released "+weekday(released):"");
 $("schedule").textContent=next?"Next release: "+weekday(next)+", 3:30 p.m. ET":"Next release: see the CFTC schedule";
-const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="⚠ CFTC scheduled a release on "+weekday(due)+" that is not loaded here yet. These are not the newest numbers."}
+const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="● CFTC scheduled a release on "+weekday(due)+" that is not loaded here yet. These are not the newest numbers."}
 
 function renderSummary(data){const a=data[0],b=data[1],w=data.find(r=>utc(r.date)<=utc(a.date)-7*DAY),year=lastWeeks(data,52);
 $("h1").textContent="Δ since "+day(b.date);$("h2").textContent="Δ 1 week (since "+day(w.date)+")";
-$("oiLine").textContent="Open Interest "+fmt(a.oi)+" · "+signed(a.oi-b.oi)+" since "+day(b.date);
-const change=(g,p)=>{const v=net(a,g)-net(p,g);return rolled(a,p)?`<td class="muted">${signed(v)} ⚠</td>`:`<td class="${tone(v)}">${signed(v)}</td>`};
-$("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button" aria-pressed="false">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td>${(n/a.oi*100).toFixed(1)}%</td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
-const roll=rolled(a,b)||rolled(a,w);$("roll").hidden=!roll;$("roll").textContent="⚠ Open Interest changed by more than 15%, often because a contract expired. Read the changes with care."}
+$("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest "+fmt(a.oi)+" · "+signed(a.oi-b.oi)+" ("+pct(oiPct(a,b))+") since "+day(b.date);
+const change=(g,p)=>{const v=net(a,g)-net(p,g);return`<td class="${tone(v)}">${signed(v)}</td>`};
+$("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td>${(n/a.oi*100).toFixed(1)}%</td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
+const moves=[b,w].filter((r,i,list)=>list.indexOf(r)===i&&rolled(a,r)).map(r=>pct(oiPct(a,r))+" since "+day(r.date));
+$("roll").hidden=!moves.length;$("roll").textContent="● Open Interest changed "+moves.join(" and ")+", often due to contract expiry. Compare these changes with caution."}
 
 function renderHistory(data){const all=enrich(data,group),rows=lastWeeks(all,52),shown=full?rows:lastWeeks(all,12),weeks=enrich(weekly(data),group),part=weeks.slice(0,12),mean=f=>part.reduce((s,r)=>s+f(r),0)/part.length;
 $("histTitle").textContent=GROUPS[group]+" · history";$("netTitle").textContent=GROUPS[group]+" net · weekly";$("more").textContent=full?"Show 12 weeks":"Show 52 weeks";
 const scale=k=>{const a=rows.filter(r=>r.prev&&!r.roll).map(r=>Math.abs(r[k])).sort((a,b)=>a-b);return a[Math.floor((a.length-1)*.9)]||1},sl=scale("dl"),ss=scale("ds"),sn=scale("dn");
-const delta=(r,v,s,dir)=>!r.prev?"<td>—</td>":r.roll||!v?`<td class="muted">${signed(v)}</td>`:`<td style="background:rgba(${v*dir>0?"34,197,94":"239,68,68"},${(.08+.42*Math.min(1,Math.abs(v)/s)).toFixed(2)})">${signed(v)}</td>`;
-const avg=`<tr class="average"><td>12-week avg</td><td>${fmt(mean(r=>r.long))}</td><td>${fmt(mean(r=>r.short))}</td><td>${signed(mean(r=>r.dl))}</td><td>${signed(mean(r=>r.ds))}</td><td>${mean(r=>r.long/r.oi*100).toFixed(1)}%</td><td>${mean(r=>r.short/r.oi*100).toFixed(1)}%</td><td>${signed(mean(r=>r.net))}</td><td>${signed(mean(r=>r.dn))}</td></tr>`;
-$("rows").innerHTML=avg+shown.map(r=>`<tr><td>${dateLabel(r.date)}${r.roll?" ⚠":""}</td><td>${fmt(r.long)}</td><td>${fmt(r.short)}</td>${delta(r,r.dl,sl,1)}${delta(r,r.ds,ss,-1)}<td>${(r.long/r.oi*100).toFixed(1)}%</td><td>${(r.short/r.oi*100).toFixed(1)}%</td><td class="${tone(r.net)}"><b>${signed(r.net)}</b></td>${delta(r,r.dn,sn,1)}</tr>`).join("");
+const delta=(r,v,s,dir)=>!r.prev?"<td>—</td>":!v?`<td class="muted">${signed(v)}</td>`:`<td style="background:rgba(${v*dir>0?"34,197,94":"239,68,68"},${(.08+.42*Math.min(1,Math.abs(v)/s)).toFixed(2)})">${signed(v)}</td>`;
+const avg=`<tr class="average"><td title="Average of 12 weekly values. Δ = average change per week.">12-week avg</td><td>${fmt(mean(r=>r.long))}</td><td>${fmt(mean(r=>r.short))}</td><td>${signed(mean(r=>r.dl))}</td><td>${signed(mean(r=>r.ds))}</td><td>${mean(r=>r.long/r.oi*100).toFixed(1)}%</td><td>${mean(r=>r.short/r.oi*100).toFixed(1)}%</td><td>${signed(mean(r=>r.net))}</td><td>${signed(mean(r=>r.dn))}</td></tr>`;
+$("rows").innerHTML=avg+shown.map(r=>`<tr><td>${dateLabel(r.date)}${r.roll?` <span class="mark" title="Open Interest ${pct(r.oiChange)} from the report before">●</span>`:""}</td><td>${fmt(r.long)}</td><td>${fmt(r.short)}</td>${delta(r,r.dl,sl,1)}${delta(r,r.ds,ss,-1)}<td>${(r.long/r.oi*100).toFixed(1)}%</td><td>${(r.short/r.oi*100).toFixed(1)}%</td><td class="${tone(r.net)}"><b>${signed(r.net)}</b></td>${delta(r,r.dn,sn,1)}</tr>`).join("");
 const series=key=>weeks.map((r,i)=>{const p=weeks.slice(i,i+12);return{date:r.date,value:r[key],avg:p.length===12?p.reduce((s,x)=>s+x[key],0)/12:null}}).slice(0,52).reverse();
 drawColumns($("oiChart"),series("oi"),"Open Interest",$("oiAvg").checked,()=>"var(--blue)",fmt);drawColumns($("netChart"),series("net"),"Net",$("netAvg").checked,v=>v<0?"var(--red)":"var(--green)",signed)}
 

@@ -112,14 +112,14 @@ const COLORS={lev_money:"#a78bfa",asset_mgr:"#38bdf8",dealer:"#fb923c",other_rep
 // One point per week, drawn oldest to newest.
 function renderCharts(data){const w=weekly(data),shown=w.slice(0,52).reverse(),dates=shown.map(r=>r.date),first=weekOf(w[w.length-1].date);
 const average=f=>shown.map(r=>{const i=w.indexOf(r),p=w.slice(i,i+12);return p.length===12?p.reduce((t,x)=>t+f(x),0)/12:null});
-const columns=(id,name,f,color,format,avg)=>{const values=shown.map(f),means=average(f),colors=values.map((v,i)=>{const prev=values[i-1],mean=means[i];if(id==="netChart"){if(v<0){if(mean!==null&&v<mean)return "#ff727d";return i===0||v<prev?"#d97882":"#efb0b5"}if(v>0){if(mean!==null&&v>mean)return "#55d6a0";return i===0||v>prev?"#75c9a3":"#b2ddc8"}return "#aab6c6"}if(mean!==null&&v>mean)return "#e7d59a";return i===0||v>=prev?"#cbd3df":"#7f8998"});draw($(id),dates,[{name,color,v:values,colors,bar:true},...($(avg).checked?[{name:"12-week avg",color:"#91a0b7",v:means,average:true}]:[])],format)};
+const columns=(id,name,f,color,format,avg)=>{const values=shown.map(f),means=average(f),colors=values.map((v,i)=>{const prev=values[i-1],mean=means[i];if(id==="netChart"){if(v<0){if(mean!==null&&v<mean)return "#f3a6c7";return i===0||v<prev?"#d97882":"#efb0b5"}if(v>0){if(mean!==null&&v>mean)return "#83e5ee";return i===0||v>prev?"#75c9a3":"#b2ddc8"}return "#aab6c6"}if(mean!==null&&v>mean)return "#e7d59a";return i===0||v>=prev?"#cbd3df":"#7f8998"});draw($(id),dates,[{name,color,v:values,colors,bar:true},...($(avg).checked?[{name:"12-week avg",color:"#a8b6cc",v:means,average:true}]:[])],format)};
 columns("netChart","Net",r=>net(r,group),v=>v<0?"var(--red)":"var(--green)",signed,"netAvg");
 columns("oiChart","Open Interest",r=>r.oi,"var(--blue)",fmt,"oiAvg");
 // An index value needs a full 52 weeks behind it.
 const index=shown.filter(r=>first<=weekOf(r.date)-51*7*DAY).map(r=>rank(lastWeeks(w.slice(w.indexOf(r)),52),group)),n=index.length;
 $("cotTitle").textContent=GROUPS[group]+" · COT Index | 52 Weeks";
 $("cotNote").textContent=n<shown.length?`Showing ${n} of ${shown.length} weeks: more history is needed.`:"";
-draw($("cotChart"),dates.slice(dates.length-n),[{name:"COT Index",color:"var(--blue)",v:index}],String,{lo:0,hi:100,ticks:[0,20,40,60,80,100]});
+draw($("cotChart"),dates.slice(dates.length-n),[{name:"COT Index",color:"var(--blue)",v:index}],String,{lo:0,hi:100,ticks:[0,20,50,80,100]});
 $("legend").innerHTML=Object.entries(GROUPS).map(([g,name])=>`<button type="button" data-g="${g}" aria-pressed="${!hidden.has(g)}"><i style="background:${COLORS[g]}"></i>${name}</button>`).join("");
 draw($("partChart"),dates,Object.entries(GROUPS).filter(([g])=>!hidden.has(g)).map(([g,name])=>({name,color:COLORS[g],v:shown.map(r=>net(r,g))})),signed)}
 // Equal steps of 1, 2, 2.5 or 5 x 10^n, so zero is always a gridline.
@@ -128,9 +128,9 @@ const axis=v=>{const a=Math.abs(v),[d,u]=a>=1e6?[1e6,"M"]:a>=1e3?[1e3,"K"]:[1,""
 function draw(svg,dates,series,format,fixed){const W=svg.clientWidth||600,H=280,L=52,R=10,T=22,B=10,N=dates.length;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);if(!N){svg.innerHTML="";svg.onpointermove=svg.onpointerdown=null;return}
 const all=series.flatMap(s=>s.v).filter(v=>v!==null),{lo,hi,ticks}=fixed||niceScale(Math.min(0,...all),Math.max(0,...all));
 const step=(W-L-R)/N,x=i=>L+step*(i+.5),y=v=>T+(hi-v)/(hi-lo)*(H-T-B),paint=(s,v)=>typeof s.color==="function"?s.color(v):s.color;
-let out=ticks.map(v=>{const edge=fixed&&(v===20||v===80);return`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--line)":"var(--line)"}" stroke-width="1"${edge?' stroke-dasharray="3 4"':""}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}).join("");
+let out=ticks.map(v=>{const edge=fixed&&(v===20||v===80);return`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${edge?(v===80?"var(--green)":"var(--red)"):v===50?"#66758a":"var(--line)"}" stroke-width="${v===50?1.2:1}"${edge?' stroke-dasharray="3 4"':""}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}).join("");
 for(const s of series){if(s.bar)out+=s.v.map((v,i)=>`<rect class="col" x="${x(i)-step*.35}" y="${Math.min(y(v),y(0))}" width="${step*.7}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" fill="${s.colors?s.colors[i]:paint(s,v)}" fill-opacity=".78"/>`).join("");
-else{const d=s.v.map((v,i)=>v===null?"":x(i)+","+y(v)).filter(Boolean);if(d.length)out+=`<path d="M${d.join("L")}" fill="none" stroke="${s.color}" stroke-width="${s.average?1.35:2}" stroke-linejoin="round"${s.dash?' stroke-dasharray="5 4"':""}/>`}}
+else{const d=s.v.map((v,i)=>v===null?"":x(i)+","+y(v)).filter(Boolean);if(d.length)out+=`<path d="M${d.join("L")}" fill="none" stroke="${s.color}" stroke-width="${s.average?1.6:2}" stroke-linejoin="round"${s.dash?' stroke-dasharray="5 4"':""}/>`}}
 const marked=series.filter(s=>!s.dash);
 svg.innerHTML=out+marked.map(s=>`<circle class="dot" r="4" stroke="var(--bg)" stroke-width="2" visibility="hidden"/>`).join("");
 const cols=svg.querySelectorAll(".col"),dots=svg.querySelectorAll(".dot"),tip=$("tip"),hide=()=>{tip.style.display="none";dots.forEach(d=>d.setAttribute("visibility","hidden"));cols.forEach(c=>c.setAttribute("fill-opacity",".78"))};

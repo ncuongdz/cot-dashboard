@@ -17,30 +17,41 @@ button{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 .range{display:inline-block;width:100px;height:6px;background:linear-gradient(90deg,#b4434a 0 20%,var(--line) 20% 80%,#2f9e5b 80%);border-radius:3px;position:relative;margin-right:8px;vertical-align:middle}.range i{position:absolute;top:-3px;width:4px;height:12px;background:var(--text);border-radius:2px;margin-left:-2px}
 tr.average td{background:#202a38;font-weight:700}tr.average td:first-child{color:var(--blue)}.mark{color:var(--warn)}.pos{color:var(--green)}.neg{color:var(--red)}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart{padding:12px 14px;min-width:0}.toggle{font-size:12px;color:var(--muted);cursor:pointer;display:flex;gap:5px;align-items:center}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}svg{display:block;width:100%;height:220px;touch-action:pan-y}svg text{fill:var(--muted);font-size:11px}
-details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:3px 0}.tip{position:fixed;display:none;pointer-events:none;background:#05070a;border:1px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:9}.foot{color:var(--muted);font-size:11px}a{color:var(--blue)}
+details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:6px 0}ul li{margin:2px 0}select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tip{position:fixed;display:none;pointer-events:none;background:#05070a;border:1px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;z-index:9}.foot{color:var(--muted);font-size:11px}a{color:var(--blue)}
 @media(max-width:760px){body{padding:12px}.charts{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body><main>
-<header><div><h1 id="title">COT</h1><div class="muted">Traders in Financial Futures (TFF) Report · Futures Only</div><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><nav id="tabs" aria-label="Market"></nav></header>
+<header><div><h1 id="title">COT</h1><div class="muted">Traders in Financial Futures (TFF) Report · Futures Only</div><div class="muted" id="status">Loading…</div><div class="muted" id="schedule"></div></div><div class="controls"><select id="zone" aria-label="Time zone"><option value="ET">ET (New York)</option><option value="ICT">ICT (GMT+7)</option></select><nav id="tabs" aria-label="Market"></nav></div></header>
 <div id="content" hidden>
 <div class="warn" id="stale" hidden></div><div class="warn" id="roll" hidden></div>
 <section class="card"><div class="head"><h2>Who holds what</h2><span class="muted" id="oiLine"></span></div><div class="wrap"><table id="summary"><thead><tr><th>Group</th><th>Net</th><th id="h1"></th><th id="h2"></th><th>Net % of OI</th><th>COT Index (52w)</th></tr></thead><tbody id="groups"></tbody></table></div></section>
 <section class="charts"><div class="card chart"><div class="row"><h2>Open Interest · weekly</h2><label class="toggle"><input type="checkbox" id="oiAvg" checked> 12-week average</label></div><svg id="oiChart" role="img" aria-label="Weekly open interest"></svg></div><div class="card chart"><div class="row"><h2 id="netTitle">Net Position</h2><label class="toggle"><input type="checkbox" id="netAvg" checked> 12-week average</label></div><svg id="netChart" role="img" aria-label="Weekly net position"></svg></div></section>
 <section class="card"><div class="head"><h2 id="histTitle">History</h2><button id="more" type="button"></button></div><div class="wrap"><table><thead><tr><th>Date</th><th>Long</th><th>Short</th><th>Δ Long</th><th>Δ Short</th><th>% Long OI</th><th>% Short OI</th><th>Net</th><th>Δ Net</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<details class="card"><summary>How to read this dashboard</summary><ol>
-<li><b>Net</b> = Long − Short. Above zero is net long. Below zero is net short.</li>
-<li><b>Groups.</b> Leveraged Funds: mostly hedge funds. Asset Managers: pension funds, mutual funds and insurers. Dealers: banks and firms that serve clients. Other Reportables: other large traders. Non-Reportables: small traders.</li>
-<li><b>Net % of OI</b> is Net divided by total Open Interest. It shows how large a position is compared with the market.</li>
-<li><b>COT Index (52 weeks)</b> shows where Net sits in the range of all reports from the past 52 weeks. 0 is the lowest and 100 is the highest. <b class="neg">20 or less</b> is a low extreme (most short, or least long). <b class="pos">80 or more</b> is a high extreme (most long, or least short).</li>
-<li><b>Changes.</b> "Δ since" compares with the report before. "Δ 1 week" compares with the newest report that is at least 7 days older. A plus means Net went up.</li>
-<li><b>12-week average</b> uses one value per week: the newest report of that week. In History, all reports are listed, and the Δ columns of the average row show the average change per week.</li>
-<li><b class="mark">●</b> marks a report where Open Interest moved more than 15% from the report before. This often happens around contract expiry. Compare that change with caution.</li>
-<li><b>Colors in History:</b> green means more long, less short, or a higher Net. Red means the opposite. A darker color means a bigger change.</li>
-<li><b>Net short is not always bearish.</b> Traders also use futures to hedge or to trade against other markets.</li>
-<li><b>Use COT as background only.</b> It is delayed data, not an entry signal. An extreme does not mean price will turn.</li>
+<details class="card" id="guide"><summary>How to Read</summary><ol>
+<li><b>Net Position</b><br>Long − Short. Above zero means net long. Below zero means net short.</li>
+<li><b>Trader Groups</b><ul>
+<li><b>Leveraged Funds:</b> Mostly hedge funds and other leveraged traders.</li>
+<li><b>Asset Managers:</b> Pension funds, mutual funds, and other institutional investors.</li>
+<li><b>Dealers:</b> Banks and financial firms that help clients trade and manage risk.</li></ul></li>
+<li><b>Net % of OI</b><br>Net Position as a percentage of total Open Interest. It shows how large a group's net position is relative to the market.</li>
+<li><b>COT Index (52 Weeks)</b><br>Shows where the current Net Position stands within its 52-week range.<ul>
+<li>0 is the lowest and 100 is the highest.</li>
+<li><b class="neg">20 or below</b> is a low extreme (most short or least long).</li>
+<li><b class="pos">80 or above</b> is a high extreme (most long or least short).</li>
+<li>An extreme reading does not mean price will reverse.</li></ul></li>
+<li><b>Weekly Changes</b><ul>
+<li><b>Δ since:</b> Compares the latest report with the previous report.</li>
+<li><b>Δ 1 week:</b> Compares with the latest report from at least 7 days earlier.</li></ul>
+Positive means Net Position increased. Negative means it decreased.</li>
+<li><b>Open Interest</b><br>Shows the total number of outstanding contracts. Large changes may happen around contract expiry. Compare these periods with caution.</li>
+<li><b>12-Week Average</b><br>A rolling average of 12 weekly values. Only the latest report from each calendar week is used. If a week has multiple reports, the latest one is selected.</li>
+<li><b>History – 12-Week Avg</b><br>Shows the average of the latest 12 weekly values. The Δ columns show the average weekly change over 12 weeks. All reports remain visible in the History table.</li>
+<li><b>Open Interest Change (<span class="mark">●</span>)</b><br>Marks a report where Open Interest changed by more than 15% from the previous report. This often happens around contract expiry. Compare these changes with caution.</li>
+<li><b>Net Short Is Not Always Bearish</b><br>Traders may use futures to hedge positions or take positions against other markets.</li>
+<li><b>Use COT as Market Context</b><br>COT data is not a real-time indicator or an entry signal.</li>
 </ol></details>
-</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a> · Release dates are tentative and may change, for example on federal holidays.</div>
+</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a> · <a href="https://github.com/ncuongdz/cot-dashboard" target="_blank" rel="noopener">GitHub</a> · Release dates are tentative and may change, for example on federal holidays.</div>
 </main><div class="tip" id="tip"></div>
 <script>
 const SYMBOLS={ES:"E-mini S&P 500",NQ:"E-mini Nasdaq-100",VIX:"VIX Futures"};
@@ -69,15 +80,20 @@ function enrich(data,g){return data.map((r,i)=>{const [long,short]=r.groups[g],p
 const lastWeeks=(data,n)=>data.filter(r=>weekOf(r.date)>weekOf(data[0].date)-n*7*DAY);
 function rank(year,g){const v=year.map(r=>net(r,g)),lo=Math.min(...v),hi=Math.max(...v);return hi===lo?50:Math.round((v[0]-lo)/(hi-lo)*100)}
 
+// Time zone for release times and "days ago". CFTC report dates are calendar labels and never shift.
+const ZONES={ET:"America/New_York",ICT:"Asia/Ho_Chi_Minh"};
+let zone="ET";try{if(localStorage.getItem("cot-zone")==="ICT")zone="ICT"}catch(e){}
+const zoneDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:ZONES[zone],year:"numeric",month:"2-digit",day:"2-digit"}).format(t);
+const releaseText=s=>{const t=releaseTime(s),o={timeZone:ZONES[zone]};return t.toLocaleDateString("en-US",{...o,weekday:"short",month:"short",day:"numeric",year:"numeric"})+", "+t.toLocaleTimeString("en-US",{...o,hour:"numeric",minute:"2-digit"}).replace("AM","a.m.").replace("PM","p.m.")+" "+zone};
 function renderHeader(data){const a=data[0],now=new Date(),released=releaseOf(a.date),next=SCHEDULE.find(s=>releaseTime(s)>now),due=SCHEDULE.filter(s=>releaseTime(s)<=now).pop();
 $("title").textContent="COT — "+symbol+" · "+SYMBOLS[symbol];
-$("status").textContent="Positions as of "+weekday(a.date)+(released?" · released "+weekday(released):"");
-$("schedule").textContent=next?"Next release: "+weekday(next)+", 3:30 p.m. ET":"Next release: see the CFTC schedule";
-const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="● CFTC scheduled a release on "+weekday(due)+" that is not loaded here yet. These are not the newest numbers."}
+$("status").textContent="Positions as of "+weekday(a.date)+" ("+Math.max(0,Math.round((utc(zoneDate(now))-utc(a.date))/DAY))+"d ago)";
+$("schedule").textContent=next?"Next release: "+releaseText(next):"Next release: see the CFTC schedule";
+const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="● CFTC scheduled a release on "+releaseText(due)+" that is not loaded here yet. These are not the newest numbers."}
 
 function renderSummary(data){const a=data[0],b=data[1],w=data.find(r=>utc(r.date)<=utc(a.date)-7*DAY),year=lastWeeks(data,52);
 $("h1").textContent="Δ since "+day(b.date);$("h2").textContent="Δ 1 week (since "+day(w.date)+")";
-$("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest: <b>"+fmt(a.oi)+"</b> &nbsp;|&nbsp; Change since "+day(b.date)+": <b>"+signed(a.oi-b.oi)+"</b> ("+pct(oiPct(a,b))+")";
+$("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest: <b>"+fmt(a.oi)+"</b> &nbsp;|&nbsp; Change since "+day(b.date)+": <b class=\""+tone(a.oi-b.oi)+"\">"+signed(a.oi-b.oi)+" ("+pct(oiPct(a,b))+")</b>";
 const change=(g,p)=>{const v=net(a,g)-net(p,g);return`<td class="${tone(v)}">${signed(v)}</td>`};
 $("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td>${(n/a.oi*100).toFixed(1)}%</td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
 const moves=[b,w].filter((r,i,list)=>list.indexOf(r)===i&&rolled(a,r)).map(r=>pct(oiPct(a,r))+" since "+day(r.date));
@@ -112,6 +128,7 @@ async function load(){try{const res=await fetch("data/cot-tff.json",{cache:"no-s
 for(const s in SYMBOLS){const b=document.createElement("button");b.type="button";b.textContent=s;b.onclick=()=>{symbol=s;feed&&render()};$("tabs").append(b)}
 $("groups").onclick=e=>{const tr=e.target.closest("tr");if(tr){group=tr.dataset.g;render()}};
 $("more").onclick=()=>{full=!full;render()};
+$("zone").value=zone;$("zone").onchange=()=>{zone=$("zone").value;try{localStorage.setItem("cot-zone",zone)}catch(e){}feed&&render()};
 $("oiAvg").onchange=$("netAvg").onchange=()=>feed&&render();
 addEventListener("scroll",()=>$("tip").style.display="none",{passive:true});
 let timer,width=innerWidth;addEventListener("resize",()=>{if(innerWidth===width)return;width=innerWidth;clearTimeout(timer);timer=setTimeout(()=>feed&&render(),160)});

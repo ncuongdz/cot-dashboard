@@ -114,7 +114,7 @@ function renderCharts(data){const w=weekly(data),shown=w.slice(0,52).reverse(),d
 const average=f=>shown.map(r=>{const i=w.indexOf(r),p=w.slice(i,i+12);return p.length===12?p.reduce((t,x)=>t+f(x),0)/12:null});
 const columns=(id,name,f,color,format,avg)=>{const values=shown.map(f),means=average(f);draw($(id),dates,[{name,color,v:values,bar:true},...($(avg).checked?[{name:"12-week avg",color:"var(--warn)",v:means,average:true,width:1.25}]:[])],format)};
 columns("netChart","Net",r=>net(r,group),v=>v<0?"var(--red)":"var(--green)",signed,"netAvg");
-columns("oiChart","Open Interest",r=>r.oi,"#aab6c6",fmt,"oiAvg");
+columns("oiChart","Open Interest",r=>r.oi,"#7f8998",fmt,"oiAvg");
 // An index value needs a full 52 weeks behind it.
 const index=shown.filter(r=>first<=weekOf(r.date)-51*7*DAY).map(r=>rank(lastWeeks(w.slice(w.indexOf(r)),52),group)),n=index.length;
 $("cotTitle").textContent=GROUPS[group]+" · COT Index | 52 Weeks";

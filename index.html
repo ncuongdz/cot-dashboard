@@ -30,18 +30,17 @@ details{padding:10px 16px}summary{cursor:pointer;font-weight:600}li{margin:3px 0
 <section class="card"><div class="head"><h2 id="histTitle">History</h2><button id="more" type="button"></button></div><div class="wrap"><table><thead><tr><th>Date</th><th>Long</th><th>Short</th><th>Δ Long</th><th>Δ Short</th><th>% Long OI</th><th>% Short OI</th><th>Net</th><th>Δ Net</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <details class="card"><summary>How to read this dashboard</summary><ol>
 <li><b>Net</b> = Long − Short. Above zero is net long. Below zero is net short.</li>
-<li><b>Start with the top table.</b> Asset Managers are large investors. Leveraged Funds are mostly hedge funds. Dealers are banks that often take the other side of client trades.</li>
-<li><b>Watch the change, not only the level.</b> The 1-week change shows the recent direction.</li>
-<li><b>COT Index (52 weeks):</b> 0 is the lowest net of the past 52 weeks and 100 is the highest. <b class="neg">20 or less</b> is a low extreme: the most short, or least long, of the year. <b class="pos">80 or more</b> is a high extreme: the most long, or least short. An extreme does not mean price will turn.</li>
-<li><b>1 week</b> compares the latest report with the report from one week before. It includes every report in between.</li>
-<li><b>12-week average</b> is rolling. Each week it adds the newest week and drops the oldest one.</li>
-<li><b>Net short is not always bearish.</b> Funds also use futures to hedge or to trade against other markets.</li>
-<li><b>12-week avg</b> in History is the average of 12 weekly values. Its Δ columns show the average change per week.</li>
+<li><b>Groups.</b> Leveraged Funds: mostly hedge funds. Asset Managers: pension funds, mutual funds and insurers. Dealers: banks and firms that serve clients. Other Reportables: other large traders. Non-Reportables: small traders.</li>
+<li><b>Net % of OI</b> is Net divided by total Open Interest. It shows how large a position is compared with the market.</li>
+<li><b>COT Index (52 weeks)</b> shows where Net sits in the range of all reports from the past 52 weeks. 0 is the lowest and 100 is the highest. <b class="neg">20 or less</b> is a low extreme (most short, or least long). <b class="pos">80 or more</b> is a high extreme (most long, or least short).</li>
+<li><b>Changes.</b> "Δ since" compares with the report before. "Δ 1 week" compares with the newest report that is at least 7 days older. A plus means Net went up.</li>
+<li><b>12-week average</b> uses one value per week: the newest report of that week. In History, all reports are listed, and the Δ columns of the average row show the average change per week.</li>
 <li><b class="mark">●</b> marks a report where Open Interest moved more than 15% from the report before. This often happens around contract expiry. Compare that change with caution.</li>
-<li><b>Colors in History</b> show the direction of each change. Green means more long, less short, or a higher net. Red means the opposite. A darker color means a bigger change.</li>
-<li><b>Use COT as background only.</b> It is not an entry signal.</li>
+<li><b>Colors in History:</b> green means more long, less short, or a higher Net. Red means the opposite. A darker color means a bigger change.</li>
+<li><b>Net short is not always bearish.</b> Traders also use futures to hedge or to trade against other markets.</li>
+<li><b>Use COT as background only.</b> It is delayed data, not an entry signal. An extreme does not mean price will turn.</li>
 </ol></details>
-</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a></div>
+</div><div class="foot">Source: <a href="https://www.cftc.gov/dea/futures/financial_lf.htm" target="_blank" rel="noopener">CFTC Traders in Financial Futures, Futures Only</a> · <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener">Release schedule</a> · Release dates are tentative and may change, for example on federal holidays.</div>
 </main><div class="tip" id="tip"></div>
 <script>
 const SYMBOLS={ES:"E-mini S&P 500",NQ:"E-mini Nasdaq-100",VIX:"VIX Futures"};
@@ -78,7 +77,7 @@ const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$(
 
 function renderSummary(data){const a=data[0],b=data[1],w=data.find(r=>utc(r.date)<=utc(a.date)-7*DAY),year=lastWeeks(data,52);
 $("h1").textContent="Δ since "+day(b.date);$("h2").textContent="Δ 1 week (since "+day(w.date)+")";
-$("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest "+fmt(a.oi)+" · "+signed(a.oi-b.oi)+" ("+pct(oiPct(a,b))+") since "+day(b.date);
+$("oiLine").innerHTML=(rolled(a,b)?'<span class="mark">●</span> ':"")+"Open Interest: <b>"+fmt(a.oi)+"</b> &nbsp;|&nbsp; Change since "+day(b.date)+": <b>"+signed(a.oi-b.oi)+"</b> ("+pct(oiPct(a,b))+")";
 const change=(g,p)=>{const v=net(a,g)-net(p,g);return`<td class="${tone(v)}">${signed(v)}</td>`};
 $("groups").innerHTML=Object.entries(GROUPS).map(([g,name])=>{const n=net(a,g),k=rank(year,g);return`<tr data-g="${g}" class="${g===group?"on ":""}${MAIN.includes(g)?"":"minor"}"><td><button type="button">${name}</button></td><td class="${tone(n)}"><b>${signed(n)}</b></td>${change(g,b)}${change(g,w)}<td>${(n/a.oi*100).toFixed(1)}%</td><td><span class="range"><i style="left:${k}%"></i></span><b class="${k>=80?"pos":k<=20?"neg":""}">${k}</b></td></tr>`}).join("");
 const moves=[b,w].filter((r,i,list)=>list.indexOf(r)===i&&rolled(a,r)).map(r=>pct(oiPct(a,r))+" since "+day(r.date));

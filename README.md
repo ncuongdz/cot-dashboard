@@ -1,6 +1,6 @@
 # Minimal COT Dashboard (ES / NQ / VIX)
 
-A static CFTC TFF Futures Only dashboard showing the most recent 1 year of weekly reports.
+A static CFTC TFF Futures Only dashboard showing the most recent 1 year of reports.
 
 ## How it works
 

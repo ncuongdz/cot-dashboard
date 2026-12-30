@@ -183,6 +183,7 @@ def main() -> None:
     records: dict[str, dict[str, dict[str, object]]] = {s: {} for s in SYMBOLS}
     loaded = 0
     errors = []
+    failed_years = []
     for year in range((date.today() - timedelta(days=KEEP_DAYS)).year, current_year + 1):
         name = f"fut_fin_txt_{year}.zip"
         try:
@@ -190,6 +191,7 @@ def main() -> None:
         except Exception as exc:
             # In early January the new year's file may not be published yet.
             errors.append(f"{name}: {exc}")
+            failed_years.append(year)
             print(f"Could not process {name}: {exc}", file=sys.stderr)
             continue
         loaded += 1
@@ -197,7 +199,9 @@ def main() -> None:
             symbol = next(s for s, meta in SYMBOLS.items() if meta["code"] == code)
             records[symbol][str(item["date"])] = item
     # Never overwrite good data with a partial result (except the January case).
-    if not loaded or (errors and date.today().month != 1):
+    # Only the new year's file may be missing, and only in January.
+    allowed = [current_year] if date.today().month == 1 else []
+    if not loaded or any(year not in allowed for year in failed_years):
         raise RuntimeError("Download failed. " + " | ".join(errors))
 
     cutoff = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()

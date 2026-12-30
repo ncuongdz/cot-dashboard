@@ -86,7 +86,7 @@ let zone="ET";try{if(localStorage.getItem("cot-zone")==="ICT")zone="ICT"}catch(e
 const zoneDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:ZONES[zone],year:"numeric",month:"2-digit",day:"2-digit"}).format(t);
 const releaseText=s=>{const t=releaseTime(s),o={timeZone:ZONES[zone]};return t.toLocaleDateString("en-US",{...o,weekday:"short",month:"short",day:"numeric",year:"numeric"})+", "+t.toLocaleTimeString("en-US",{...o,hour:"numeric",minute:"2-digit"}).replace("AM","a.m.").replace("PM","p.m.")+" "+zone};
 function renderHeader(data){const a=data[0],now=new Date(),released=releaseOf(a.date),next=SCHEDULE.find(s=>releaseTime(s)>now),due=SCHEDULE.filter(s=>releaseTime(s)<=now).pop();
-$("title").textContent="COT · "+symbol+" · "+SYMBOLS[symbol];
+$("title").textContent="COT | "+symbol+" · "+SYMBOLS[symbol];
 $("status").textContent="Positions as of "+weekday(a.date)+" ("+Math.max(0,Math.round((utc(zoneDate(now))-utc(a.date))/DAY))+"d ago)";
 $("schedule").textContent=next?"Next release: "+releaseText(next):"Next release: see the CFTC schedule";
 const stale=!!due&&!!released&&due>released;$("stale").hidden=!stale;if(stale)$("stale").textContent="● CFTC scheduled a release on "+releaseText(due)+" that is not loaded here yet. These are not the newest numbers."}
@@ -117,7 +117,7 @@ columns("netChart","Net",r=>net(r,group),v=>v<0?"var(--red)":"var(--green)",sign
 columns("oiChart","Open Interest",r=>r.oi,"var(--blue)",fmt,"oiAvg");
 // An index value needs a full 52 weeks behind it.
 const index=shown.filter(r=>first<=weekOf(r.date)-51*7*DAY).map(r=>rank(lastWeeks(w.slice(w.indexOf(r)),52),group)),n=index.length;
-$("cotTitle").textContent=GROUPS[group]+" COT Index | 52 Weeks";
+$("cotTitle").textContent=GROUPS[group]+" · COT Index | 52 Weeks";
 $("cotNote").textContent=n<shown.length?`Showing ${n} of ${shown.length} weeks: more history is needed.`:"";
 draw($("cotChart"),dates.slice(dates.length-n),[{name:"COT Index",color:"var(--blue)",v:index}],String,{lo:0,hi:100,ticks:[0,20,40,60,80,100]});
 $("legend").innerHTML=Object.entries(GROUPS).map(([g,name])=>`<button type="button" data-g="${g}" aria-pressed="${!hidden.has(g)}"><i style="background:${COLORS[g]}"></i>${name}</button>`).join("");
